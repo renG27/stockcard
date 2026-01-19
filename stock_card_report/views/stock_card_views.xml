@@ -1,0 +1,82 @@
+<odoo>
+    <record id="view_stock_card_wizard_form" model="ir.ui.view">
+        <field name="name">stock.card.wizard.form</field>
+        <field name="model">stock.card.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stock Card Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="location_id"/>
+                    </group>
+                    <group>
+                        <field name="date_to"/>
+                        <field name="category_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="button_generate" string="Generate Report" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_card_report_tree" model="ir.ui.view">
+        <field name="name">stock.card.report.tree</field>
+        <field name="model">stock.card.report</field>
+        <field name="arch" type="xml">
+            <tree string="Stock Card" create="0" edit="0" delete="0">
+                <field name="product_code" optional="show"/>
+                <field name="product_name"/>
+
+                <field name="categ_id" optional="show"/>
+                
+                <field name="opening_stock" sum="Total Opening"/>
+                
+                <field name="incoming_qty" sum="Total In" decoration-success="incoming_qty &gt; 0"/>
+                <field name="outgoing_qty" sum="Total Out" decoration-danger="outgoing_qty &gt; 0"/>
+                <field name="adjustment_qty" sum="Total Adj" decoration-info="adjustment_qty != 0" string="Adjustment"/>
+                
+                <field name="net_change" sum="Total Change" 
+                    decoration-success="net_change &gt; 0" 
+                    decoration-danger="net_change &lt; 0" 
+                    decoration-bf="1"/>
+                    
+                <field name="final_stock" sum="Total Final" decoration-bf="1"/>
+                
+                <field name="uom_id" optional="hide"/>
+                <button name="action_view_details" type="object" icon="fa-list"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_stock_card_report_search" model="ir.ui.view">
+        <field name="name">stock.card.report.search</field>
+        <field name="model">stock.card.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Stock Card">
+                <field name="product_name" filter_domain="['|', ('product_name', 'ilike', self), ('product_code', 'ilike', self)]"/>
+                <field name="categ_id"/>
+                <filter string="Available Stock" name="available" domain="[('final_stock', '&gt;', 0)]"/>
+                <filter string="Negative Stock" name="negative" domain="[('final_stock', '&lt;', 0)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="group_category" domain="[]" context="{'group_by': 'categ_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_card_wizard" model="ir.actions.act_window">
+        <field name="name">Stock Card</field>
+        <field name="res_model">stock.card.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_stock_card_report"
+              name="Stock Card"
+              parent="stock.menu_warehouse_report"
+              action="action_stock_card_wizard"
+              sequence="5"/>
+</odoo>
